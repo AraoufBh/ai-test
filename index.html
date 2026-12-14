@@ -105,15 +105,11 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 function start(){
   window.scrollTo(0,0);
   app.innerHTML=`<div class="card start">
-    <div class="kind">Activity 1 · النشاط 1</div>
+    <div class="kind">Part 1: Quiz · <bdi dir="rtl">الجزء 1: اختبار</bdi></div>
     <p><b>Test your memory!</b> ${Q.length} short questions about what you just learned. Tap an answer: you will see right away if it is correct.</p>
     <p class="ar">اختبر ذاكرتك! ${Q.length} أسئلة قصيرة حول ما تعلّمته. اضغط على إجابة وسترى فورًا إن كانت صحيحة.</p>
-    <button class="next" style="display:block" onclick="i=0;score=0;show()">Start the quiz · ابدأ الاختبار</button></div>
-    <div class="card start" style="margin-top:14px">
-    <div class="kind">Activity 2 · النشاط 2</div>
-    <p><b>Train the machine!</b> Teach a small AI with your own examples, then see if it learned well.</p>
-    <p class="ar">درّب الآلة! علّم ذكاءً اصطناعيًا صغيرًا بأمثلتك، ثم شاهد هل تعلّم جيدًا.</p>
-    <button class="next" style="display:block;background:var(--pink)" onclick="tmIntro()">Train the machine · درّب الآلة</button></div>`;
+    <p style="font-size:15px;color:var(--body)">Then, part 2: train your own little AI!</p><p class="ar" style="font-size:16px;margin:0 0 6px">ثم الجزء 2: درّب ذكاءك الاصطناعي الصغير!</p>
+    <button class="next" style="display:block" onclick="i=0;score=0;show()">Start · ابدأ</button></div>`;
 }
 function show(){
   const q=Q[i], opts=q.t==="tf"?TF:q.o;
@@ -146,8 +142,8 @@ function end(){
     <div class="kind">Your score · نتيجتك</div>
     <div class="big">${score} / ${Q.length}</div>
     <p class="q-en">${msg[0]}</p><p class="q-ar ar" style="text-align:center">${msg[1]}</p>
-    <button class="next" style="display:block;background:var(--pink)" onclick="tmIntro()">Next: Train the machine · التالي: درّب الآلة</button>
-    <button class="next" style="display:block;background:#FFFEFF;color:var(--violet-d);border:2px solid var(--line)" onclick="i=0;score=0;show()">Try the quiz again · أعد الاختبار</button></div>`;
+    <button class="next" style="display:block;background:var(--pink)" onclick="tmIntro()">Part 2: Train the machine<br><bdi dir="rtl">الجزء 2: درّب الآلة</bdi></button>
+    </div>`;
 }
 
 /* ================= Activity 2: Train the machine ================= */
@@ -254,9 +250,16 @@ function tmResult(){
     <p style="margin:0;font-size:16px"><b>Lesson:</b> an AI is only as good as the examples we give it. Data is the food of AI!</p>
     <p class="ar" style="margin:6px 0 0;font-size:17px;color:var(--pink-d)">الدرس: الذكاء الاصطناعي لا يكون أفضل من الأمثلة التي نعطيه إياها. البيانات غذاء الذكاء الاصطناعي!</p>
   </div>
-  ${wrongMode?"":`<button class="next" style="display:block;background:var(--pink)" onclick="tmIntro(true)">Experiment: teach it wrong on purpose · جرّب: علّمها خطأً عمدًا</button>`}
-  <button class="next" style="display:block" onclick="tmIntro()">Train again · درّب من جديد</button>
-  <button class="next" style="display:block;background:#FFFEFF;color:var(--violet-d);border:2px solid var(--line)" onclick="start()">Back to the start · العودة إلى البداية</button>`;
+  <div class="card center" style="margin-top:12px;background:var(--orange);border-color:var(--orange);color:#FFFCFA">
+    <div style="font-size:44px">🎉</div>
+    <p style="font-family:'Poppins',Arial,sans-serif;font-weight:800;font-size:24px;margin:4px 0 0">Congratulations!</p>
+    <p class="ar" style="text-align:center;font-size:24px;margin:0">مبروك!</p>
+    <p style="font-size:17px;margin:10px 0 0">You finished the quiz and trained your first AI. Well done!</p>
+    <p class="ar" style="text-align:center;font-size:18px;margin:4px 0 0">أنهيت الاختبار ودرّبت أول ذكاء اصطناعي لك. أحسنت!</p>
+    <p style="font-size:17px;margin:12px 0 0"><b>Thank you for taking part.</b> Stay curious and keep learning every day: that’s the best way to be ready for the future.</p>
+    <p class="ar" style="text-align:center;font-size:18px;margin:4px 0 0"><b>شكرًا لمشاركتكم.</b> ابقوا فضوليين وواصلوا التعلّم كل يوم: هذه أفضل طريقة للاستعداد للمستقبل.</p>
+    <p style="font-size:15px;font-weight:700;margin:14px 0 0">Dr. Abderaouf Bahi</p>
+  </div>`;
 }
 start();
 </script>
