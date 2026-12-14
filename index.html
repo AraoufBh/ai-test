@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI for Everyone · Test | Dr. Abderaouf Bahi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=DM+Sans:wght@500;700&family=Cairo:wght@600;700&display=swap">
+<style>
+  :root{--ink:#1F1B2E;--body:#3E3854;--bg:#EEE6FF;--card:#FFFEFF;--line:#DCCDFB;--violet:#7C3AED;--violet-d:#6D28D9;--pink:#DB2777;--pink-d:#BE185D;--orange:#EA580C;--ok:#15803D;--ok-bg:#DCFCE7;--bad:#B91C1C;--bad-bg:#FEE2E2;}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',Arial,sans-serif;font-weight:500;-webkit-text-size-adjust:100%}
+  .ar{font-family:'Cairo',Tahoma,Arial,sans-serif;direction:rtl;text-align:right;font-weight:700}
+  header{background:var(--orange);color:#FFFCFA;padding:20px 20px 24px;text-align:center}
+  header .tag{display:inline-block;background:rgba(255,252,250,.2);border:1px solid rgba(255,252,250,.6);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+  header h1{font-family:'Poppins',Arial,sans-serif;font-weight:800;font-size:30px;margin:10px 0 2px;line-height:1.15}
+  header .ar{text-align:center;font-size:24px;margin:0}
+  header .by{margin-top:10px;font-size:16px;font-weight:700}
+  main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+  .progress{height:10px;background:#FFFEFF;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:4px 0 8px}
+  .progress>div{height:100%;background:var(--violet);width:0;transition:width .3s}
+  .meta{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:var(--violet-d);margin-bottom:12px}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px}
+  .kind{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--pink-d);margin-bottom:8px}
+  .q-en{font-family:'Poppins',Arial,sans-serif;font-weight:700;font-size:21px;line-height:1.3;margin:0}
+  .q-ar{font-size:20px;line-height:1.6;color:var(--pink-d);margin:8px 0 0}
+  .opts{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+  button.opt{display:block;width:100%;text-align:left;background:#FFFEFF;border:2px solid var(--line);border-radius:16px;padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer}
+  button.opt .en{font-size:17px;font-weight:700;display:block}
+  button.opt .ar{font-size:17px;display:block;color:var(--violet-d);margin-top:2px}
+  button.opt:active{transform:scale(.99)}
+  button.opt.correct{background:var(--ok-bg);border-color:var(--ok)}
+  button.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+  button.opt:disabled{cursor:default}
+  .feedback{margin-top:16px;border-radius:16px;padding:14px 16px;display:none}
+  .feedback.ok{display:block;background:var(--ok-bg);border:2px solid var(--ok)}
+  .feedback.bad{display:block;background:var(--bad-bg);border:2px solid var(--bad)}
+  .feedback .verdict{font-family:'Poppins',Arial,sans-serif;font-weight:800;font-size:19px}
+  .feedback.ok .verdict{color:var(--ok)} .feedback.bad .verdict{color:var(--bad)}
+  .feedback p{margin:6px 0 0;font-size:16px;line-height:1.45}
+  .feedback .ar{font-size:17px}
+  .next{display:none;margin-top:16px;width:100%;background:var(--violet);color:#FFFCFA;border:0;border-radius:16px;padding:14px;font-family:'Poppins',Arial,sans-serif;font-weight:700;font-size:18px;cursor:pointer}
+  .start p{font-size:17px;line-height:1.5;margin:0 0 6px}
+  .start .ar{font-size:18px;color:var(--pink-d)}
+  .big{font-family:'Poppins',Arial,sans-serif;font-weight:800;font-size:64px;color:var(--violet);text-align:center;margin:8px 0}
+  .center{text-align:center}
+  footer{text-align:center;font-size:14px;color:var(--body);padding:0 16px 24px}
+</style>
+</head>
+<body>
+<header>
+  <span class="tag">Test · اختبار</span>
+  <h1>AI for Everyone</h1>
+  <p class="ar">الذكاء الاصطناعي للجميع</p>
+  <div class="by">Dr. Abderaouf Bahi · PhD in Applied AI</div>
+</header>
+<main id="app"></main>
+<footer>Dr. Abderaouf Bahi · AI for Everyone</footer>
+<script>
+const Q = [
+ {t:"tf", en:"AI is a machine that can imitate some human abilities.", ar:"الذكاء الاصطناعي آلة تستطيع محاكاة بعض القدرات البشرية.", a:0,
+  ex_en:"Yes: seeing, understanding, learning, deciding or talking, but not all of them.", ex_ar:"صحيح: الرؤية أو الفهم أو التعلّم أو القرار أو الكلام، لكن ليس كلها."},
+ {t:"mc", en:"Which of these uses AI?", ar:"أيّ من هذه يستخدم الذكاء الاصطناعي؟",
+  o:[["A light switch","مفتاح الإضاءة"],["A GPS that finds the fastest road","نظام GPS يجد أسرع طريق"],["A paper map","خريطة ورقية"]], a:1,
+  ex_en:"Your GPS learns from millions of trips to predict traffic.", ex_ar:"يتعلّم نظام GPS من ملايين الرحلات ليتوقّع حركة المرور."},
+ {t:"tf", en:"Today’s AI can do everything a human can do.", ar:"الذكاء الاصطناعي اليوم يستطيع فعل كل ما يفعله الإنسان.", a:1,
+  ex_en:"False: today’s AI is a specialist. A chess champion AI cannot drive a car.", ex_ar:"خطأ: الذكاء الاصطناعي اليوم متخصّص. بطل الشطرنج لا يستطيع قيادة سيارة."},
+ {t:"mc", en:"A calculator is different from AI because…", ar:"الآلة الحاسبة تختلف عن الذكاء الاصطناعي لأنها…",
+  o:[["It follows rules written by humans","تتّبع قواعد كتبها الإنسان"],["It learns from examples","تتعلّم من الأمثلة"],["It is more intelligent","أكثر ذكاءً"]], a:0,
+  ex_en:"A calculator follows fixed rules. AI learns from examples.", ex_ar:"الآلة الحاسبة تتّبع قواعد ثابتة، أما الذكاء الاصطناعي فيتعلّم من الأمثلة."},
+ {t:"mc", en:"In 1206, who built musical robots on a boat?", ar:"من صنع روبوتات موسيقية على قارب سنة 1206؟",
+  o:[["Alan Turing","آلان تورينغ"],["Garry Kasparov","غاري كاسباروف"],["Al-Jazari","الجزري"]], a:2,
+  ex_en:"Al-Jazari, an engineer of the Islamic Golden Age, with water and gears.", ex_ar:"الجزري، مهندس من العصر الذهبي الإسلامي، بالماء والتروس."},
+ {t:"mc", en:"Who asked “Can machines think?” in 1950?", ar:"من طرح سؤال «هل تستطيع الآلات أن تفكّر؟» سنة 1950؟",
+  o:[["Alan Turing","آلان تورينغ"],["Al-Jazari","الجزري"],["John McCarthy","جون مكارثي"]], a:0,
+  ex_en:"Alan Turing, often called the father of computer science.", ex_ar:"آلان تورينغ، الذي يُلقَّب غالبًا بأبي علوم الحاسوب."},
+ {t:"mc", en:"In the Turing Test, the judge tries to…", ar:"في اختبار تورينغ، يحاول الحَكَم أن…",
+  o:[["Beat the machine at chess","يهزم الآلة في الشطرنج"],["Tell the human from the machine","يميّز الإنسان من الآلة"],["Repair the computer","يصلح الحاسوب"]], a:1,
+  ex_en:"If the judge cannot tell them apart, the machine “passes”.", ex_ar:"إذا لم يستطع الحَكَم التمييز بينهما، «تنجح» الآلة."},
+ {t:"tf", en:"The name “Artificial Intelligence” was born in 1956.", ar:"وُلد اسم «الذكاء الاصطناعي» سنة 1956.", a:0,
+  ex_en:"True: at a summer workshop at Dartmouth College, USA.", ex_ar:"صحيح: في ورشة صيفية بكلية دارتموث في الولايات المتحدة."},
+ {t:"mc", en:"What were the “AI winters”?", ar:"ما هو «شتاء الذكاء الاصطناعي»؟",
+  o:[["Years when AI went quiet and money stopped","سنوات توقّف فيها التمويل وخفت الاهتمام"],["Robots that only work in winter","روبوتات تعمل في الشتاء فقط"],["AI weather forecasts","توقّعات الطقس بالذكاء الاصطناعي"]], a:0,
+  ex_en:"Promises were too big and computers too weak, so funding stopped.", ex_ar:"الوعود كانت كبيرة جدًا والحواسيب ضعيفة، فتوقّف التمويل."},
+ {t:"mc", en:"In 1997, the computer Deep Blue beat the world champion at…", ar:"سنة 1997، هزم الحاسوب «ديب بلو» بطل العالم في…",
+  o:[["Football","كرة القدم"],["Go","لعبة غو"],["Chess","الشطرنج"]], a:2,
+  ex_en:"Deep Blue beat Garry Kasparov at chess.", ex_ar:"هزم «ديب بلو» غاري كاسباروف في الشطرنج."},
+ {t:"tf", en:"AlphaGo learned by playing millions of games against itself.", ar:"تعلّم «ألفاغو» بلعب ملايين المباريات ضد نفسه.", a:0,
+  ex_en:"True: it learned, instead of only computing very fast.", ex_ar:"صحيح: لقد تعلّم، ولم يكتفِ بالحساب السريع."},
+ {t:"mc", en:"How does a machine learn to recognize a cat?", ar:"كيف تتعلّم الآلة التعرّف على القطّ؟",
+  o:[["From a dictionary definition","من تعريف في القاموس"],["From many examples of cats","من أمثلة كثيرة للقطط"],["It already knows from birth","تعرفه منذ صنعها"]], a:1,
+  ex_en:"Show many examples, it finds the patterns, then it guesses new ones.", ex_ar:"نعرض أمثلة كثيرة، فتكتشف الأنماط، ثم تتعرّف على حالات جديدة."},
+ {t:"mc", en:"Learning with rewards, like training a puppy with treats, is called…", ar:"التعلّم بالمكافأة، مثل تدريب جرو بالحلوى، يُسمّى…",
+  o:[["Supervised learning","التعلّم الموجَّه"],["Unsupervised learning","التعلّم غير الموجَّه"],["Reinforcement learning","التعلّم المعزَّز"]], a:2,
+  ex_en:"Points for good moves: that’s reinforcement learning.", ex_ar:"نقاط مقابل الحركات الجيدة: هذا هو التعلّم المعزَّز."},
+ {t:"tf", en:"Poor or one-sided data can make an AI unfair.", ar:"البيانات الضعيفة أو غير المتوازنة قد تجعل الذكاء الاصطناعي غير عادل.", a:0,
+  ex_en:"True: data is the food of AI.", ex_ar:"صحيح: البيانات هي غذاء الذكاء الاصطناعي."},
+ {t:"tf", en:"In hospitals, AI completely replaces the doctor.", ar:"في المستشفيات، يحلّ الذكاء الاصطناعي محلّ الطبيب تمامًا.", a:1,
+  ex_en:"False: AI helps the doctor read images, but the doctor decides.", ex_ar:"خطأ: الذكاء الاصطناعي يساعد الطبيب في قراءة الصور، لكن القرار للطبيب."}
+];
+const TF=[["True","صحيح"],["False","خطأ"]];
+const app=document.getElementById('app');
+let i=0, score=0;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function start(){
+  app.innerHTML=`<div class="card start">
+    <p><b>Test your memory!</b> ${Q.length} short questions about what you just learned. Tap an answer: you will see right away if it is correct.</p>
+    <p class="ar">اختبر ذاكرتك! ${Q.length} أسئلة قصيرة حول ما تعلّمته. اضغط على إجابة وسترى فورًا إن كانت صحيحة.</p>
+    <button class="next" style="display:block" onclick="show()">Start · ابدأ</button></div>`;
+}
+function show(){
+  const q=Q[i], opts=q.t==="tf"?TF:q.o;
+  app.innerHTML=`<div class="meta"><span>Question ${i+1} / ${Q.length}</span><span class="ar">السؤال ${i+1} من ${Q.length}</span></div>
+  <div class="progress"><div style="width:${(i/Q.length)*100}%"></div></div>
+  <div class="card">
+    <div class="kind">${q.t==="tf"?"True or false? · صحيح أم خطأ؟":"Choose the right answer · اختر الإجابة الصحيحة"}</div>
+    <p class="q-en">${esc(q.en)}</p><p class="q-ar ar">${esc(q.ar)}</p>
+    <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="en">${esc(o[0])}</span><span class="ar">${esc(o[1])}</span></button>`).join('')}</div>
+    <div class="feedback" id="fb"></div>
+    <button class="next" id="nx">${i+1<Q.length?"Next · التالي":"See my score · النتيجة"}</button>
+  </div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  document.getElementById('nx').onclick=()=>{i++; i<Q.length?show():end(); window.scrollTo(0,0);};
+}
+function answer(k){
+  const q=Q[i], opts=q.t==="tf"?TF:q.o, ok=k===q.a;
+  if(ok) score++;
+  app.querySelectorAll('.opt').forEach(b=>{b.disabled=true; const n=+b.dataset.k; if(n===q.a) b.classList.add('correct'); else if(n===k) b.classList.add('wrong');});
+  const fb=document.getElementById('fb');
+  fb.className='feedback '+(ok?'ok':'bad');
+  fb.innerHTML=`<div class="verdict">${ok?"Correct! · إجابة صحيحة!":"Not quite · إجابة خاطئة"}</div>
+    ${ok?"":`<p><b>Right answer:</b> ${esc(opts[q.a][0])}</p><p class="ar">الإجابة الصحيحة: ${esc(opts[q.a][1])}</p>`}
+    <p>${esc(q.ex_en)}</p><p class="ar">${esc(q.ex_ar)}</p>`;
+  document.getElementById('nx').style.display='block';
+}
+function end(){
+  const msg=score>=12?["Excellent!","ممتاز!"]:score>=8?["Well done!","أحسنت!"]:["Good start, keep learning!","بداية جيدة، واصل التعلّم!"];
+  app.innerHTML=`<div class="progress"><div style="width:100%"></div></div><div class="card center">
+    <div class="kind">Your score · نتيجتك</div>
+    <div class="big">${score} / ${Q.length}</div>
+    <p class="q-en">${msg[0]}</p><p class="q-ar ar" style="text-align:center">${msg[1]}</p>
+    <button class="next" style="display:block" onclick="i=0;score=0;show()">Try again · أعد المحاولة</button></div>`;
+}
+start();
+</script>
+</body>
+</html>
