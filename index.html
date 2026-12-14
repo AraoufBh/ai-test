@@ -103,10 +103,17 @@ const app=document.getElementById('app');
 let i=0, score=0;
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function start(){
+  window.scrollTo(0,0);
   app.innerHTML=`<div class="card start">
+    <div class="kind">Activity 1 · النشاط 1</div>
     <p><b>Test your memory!</b> ${Q.length} short questions about what you just learned. Tap an answer: you will see right away if it is correct.</p>
     <p class="ar">اختبر ذاكرتك! ${Q.length} أسئلة قصيرة حول ما تعلّمته. اضغط على إجابة وسترى فورًا إن كانت صحيحة.</p>
-    <button class="next" style="display:block" onclick="show()">Start · ابدأ</button></div>`;
+    <button class="next" style="display:block" onclick="i=0;score=0;show()">Start the quiz · ابدأ الاختبار</button></div>
+    <div class="card start" style="margin-top:14px">
+    <div class="kind">Activity 2 · النشاط 2</div>
+    <p><b>Train the machine!</b> Teach a small AI with your own examples, then see if it learned well.</p>
+    <p class="ar">درّب الآلة! علّم ذكاءً اصطناعيًا صغيرًا بأمثلتك، ثم شاهد هل تعلّم جيدًا.</p>
+    <button class="next" style="display:block;background:var(--pink)" onclick="tmIntro()">Train the machine · درّب الآلة</button></div>`;
 }
 function show(){
   const q=Q[i], opts=q.t==="tf"?TF:q.o;
@@ -139,7 +146,117 @@ function end(){
     <div class="kind">Your score · نتيجتك</div>
     <div class="big">${score} / ${Q.length}</div>
     <p class="q-en">${msg[0]}</p><p class="q-ar ar" style="text-align:center">${msg[1]}</p>
-    <button class="next" style="display:block" onclick="i=0;score=0;show()">Try again · أعد المحاولة</button></div>`;
+    <button class="next" style="display:block;background:var(--pink)" onclick="tmIntro()">Next: Train the machine · التالي: درّب الآلة</button>
+    <button class="next" style="display:block;background:#FFFEFF;color:var(--violet-d);border:2px solid var(--line)" onclick="i=0;score=0;show()">Try the quiz again · أعد الاختبار</button></div>`;
+}
+
+/* ================= Activity 2: Train the machine ================= */
+const COL={v:"#7C3AED",p:"#DB2777",o:"#EA580C"};
+const NV=[3,2,3,2]; // shape, dot, color, size
+// training and test objects: [shape c/s/t, dot 1/0, color v/p/o, size b/s]
+const TRAIN=[["s",1,"v","b"],["c",1,"p","s"],["t",0,"p","b"],["c",0,"o","s"],["c",1,"o","b"],["s",0,"o","b"],["c",0,"v","b"],["t",1,"o","s"],["c",1,"v","s"],["s",1,"p","s"],["t",0,"v","s"],["c",1,"v","b"]];
+const TEST=[["c",1,"o","s"],["s",1,"o","b"],["c",0,"p","s"],["c",1,"p","b"],["t",1,"v","b"],["c",0,"o","b"],["c",1,"v","b"],["s",0,"p","s"]];
+const truth=x=>x[0]==="c"&&x[1]===1;
+const CLUES=[["Shape","الشكل"],["White dot","النقطة البيضاء"],["Colour","اللون"],["Size","الحجم"]];
+let labels=[], t=0, wrongMode=false;
+function shape(x,px){
+  const r=x[3]==="b"?52:34, c=COL[x[2]];
+  let s;
+  if(x[0]==="c") s=`<circle cx="70" cy="70" r="${r}" fill="${c}"/>`;
+  else if(x[0]==="s") s=`<rect x="${70-r*.9}" y="${70-r*.9}" width="${r*1.8}" height="${r*1.8}" rx="8" fill="${c}"/>`;
+  else s=`<path d="M70 ${70-r*1.05}L${70+r*1.1} ${70+r*.85}H${70-r*1.1}z" fill="${c}"/>`;
+  const dy=x[0]==="t"?14:0;
+  return `<svg width="${px}" height="${px}" viewBox="0 0 140 140" aria-hidden="true">${s}${x[1]?`<circle cx="70" cy="${70+dy}" r="${x[3]==="b"?13:10}" fill="#FFFFFF"/>`:""}</svg>`;
+}
+const RULE=()=>`<div class="card" style="padding:14px 16px;margin-bottom:12px;border-color:var(--pink)">
+  <p style="margin:0;font-size:16px"><b>Rule:</b> Object A = a <b>ROUND</b> shape with a <b>WHITE DOT</b>.</p>
+  <p class="ar" style="margin:4px 0 0;font-size:17px;color:var(--pink-d)">القاعدة: «الشيء أ» = شكل <b>دائري</b> فيه <b>نقطة بيضاء</b>.</p></div>`;
+function tmIntro(wrong){
+  wrongMode=!!wrong; labels=[]; t=0; window.scrollTo(0,0);
+  app.innerHTML=`<div class="card start">
+   <div class="kind">${wrongMode?"Experiment · تجربة":"Train the machine · درّب الآلة"}</div>
+   ${wrongMode?`<p><b>Now make some mistakes on purpose!</b> Label 3 or 4 objects the wrong way and see what happens to the machine.</p>
+   <p class="ar">الآن أخطئ عمدًا! صنّف 3 أو 4 أشياء بشكل خاطئ وشاهد ما يحدث للآلة.</p>`:
+   `<p>You are the <b>teacher</b>. You will show the machine ${TRAIN.length} examples and tell it which ones are <b>Object A</b>. Then it will guess ${TEST.length} new objects alone.</p>
+   <p class="ar">أنت <b>المعلّم</b>. ستعرض على الآلة ${TRAIN.length} مثالًا وتخبرها أيّها «الشيء أ». ثم ستحاول وحدها تخمين ${TEST.length} أشياء جديدة.</p>`}
+   <div style="display:flex;justify-content:center;gap:6px;margin:10px 0">${shape(["c",1,"v","b"],80)}${shape(["c",1,"o","s"],80)}<span style="align-self:center;font-weight:700;color:var(--ok)">✓ A</span></div>
+   <div style="display:flex;justify-content:center;gap:6px;margin:0 0 10px">${shape(["s",1,"v","b"],80)}${shape(["c",0,"p","b"],80)}<span style="align-self:center;font-weight:700;color:var(--bad)">✗ A</span></div>
+   ${RULE()}
+   <button class="next" style="display:block;background:var(--pink)" onclick="tmTeach()">Start teaching · ابدأ التعليم</button></div>`;
+}
+function tmTeach(){
+  const x=TRAIN[t];
+  app.innerHTML=`<div class="meta"><span>Example ${t+1} / ${TRAIN.length}</span><span class="ar">المثال ${t+1} من ${TRAIN.length}</span></div>
+  <div class="progress"><div style="width:${t/TRAIN.length*100}%;background:var(--pink)"></div></div>
+  ${RULE()}
+  <div class="card center">
+    <div class="kind">Is this Object A? · هل هذا «الشيء أ»؟</div>
+    <div style="display:flex;justify-content:center">${shape(x,170)}</div>
+    <div class="opts" style="flex-direction:row">
+      <button class="opt" style="text-align:center;border-color:var(--ok)" onclick="tmLabel(1)"><span class="en">✓ Object A</span><span class="ar" style="text-align:center">«الشيء أ»</span></button>
+      <button class="opt" style="text-align:center;border-color:var(--bad)" onclick="tmLabel(0)"><span class="en">✗ Not Object A</span><span class="ar" style="text-align:center">ليس «الشيء أ»</span></button>
+    </div>
+  </div>`;
+}
+function tmLabel(y){ labels.push(y); t++; t<TRAIN.length?tmTeach():tmLearn(); }
+function tmModel(){
+  // a tiny Naive Bayes classifier trained on the participant's labels
+  const stats=[0,1].map(y=>{const idx=TRAIN.map((x,k)=>k).filter(k=>labels[k]===y);return idx;});
+  const pred=x=>{
+    const sc=[0,1].map(y=>{const idx=stats[y];let p=Math.log((idx.length+1)/(TRAIN.length+2));
+      for(let j=0;j<4;j++){const c=idx.filter(k=>TRAIN[k][j]===x[j]).length;p+=Math.log((c+1)/(idx.length+NV[j]));}return p;});
+    return sc[1]>sc[0]?1:0;
+  };
+  // how much each clue separates Object A from the rest in the taught examples
+  const vals=[["c","s","t"],[1,0],["v","p","o"],["b","s"]];
+  const imp=vals.map((vs,j)=>{const a=stats[1],n=stats[0];
+    return Math.max(...vs.map(v=>Math.abs((a.filter(k=>TRAIN[k][j]===v).length+1)/(a.length+vs.length)-(n.filter(k=>TRAIN[k][j]===v).length+1)/(n.length+vs.length))));});
+  return {pred,imp};
+}
+function tmLearn(){
+  window.scrollTo(0,0);
+  app.innerHTML=`<div class="card center"><div class="big" style="font-size:44px">⚙️</div>
+    <p class="q-en">The machine is learning from your examples…</p><p class="q-ar ar" style="text-align:center">الآلة تتعلّم من أمثلتك…</p></div>`;
+  setTimeout(tmResult,1600);
+}
+function tmResult(){
+  const {pred,imp}=tmModel();
+  const res=TEST.map(x=>({x,g:pred(x),ok:pred(x)===(truth(x)?1:0)}));
+  const good=res.filter(r=>r.ok).length;
+  const taughtOk=TRAIN.filter((x,k)=>labels[k]===(truth(x)?1:0)).length;
+  const max=Math.max(...imp)||1;
+  const msg=good===TEST.length?["Perfect! You taught it well, so it learned the rule.","ممتاز! علّمتها جيدًا فتعلّمت القاعدة."]
+    :good>=6?["Not bad, but some examples confused it.","ليس سيئًا، لكن بعض الأمثلة أربكتها."]
+    :["The machine is confused: wrong examples give a wrong AI!","الآلة مرتبكة: الأمثلة الخاطئة تصنع ذكاءً اصطناعيًا خاطئًا!"];
+  window.scrollTo(0,0);
+  app.innerHTML=`<div class="card center">
+    <div class="kind">The machine’s guesses · تخمينات الآلة</div>
+    <div class="big">${good} / ${TEST.length}</div>
+    <p class="q-en" style="font-size:18px">${msg[0]}</p><p class="q-ar ar" style="text-align:center;font-size:18px">${msg[1]}</p>
+    <p style="font-size:15px;margin:10px 0 0">You labelled ${taughtOk} of ${TRAIN.length} examples correctly.</p>
+    <p class="ar" style="text-align:center;font-size:16px;margin:2px 0 0">صنّفت ${taughtOk} من ${TRAIN.length} أمثلة بشكل صحيح.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+   ${res.map(r=>`<div class="card center" style="padding:10px;border-color:${r.ok?"var(--ok)":"var(--bad)"};background:${r.ok?"var(--ok-bg)":"var(--bad-bg)"}">
+     <div style="display:flex;justify-content:center">${shape(r.x,90)}</div>
+     <div style="font-size:14px;font-weight:700">${r.g?"AI says: Object A":"AI says: not A"}</div>
+     <div class="ar" style="text-align:center;font-size:14px">${r.g?"الآلة: «الشيء أ»":"الآلة: ليس «أ»"}</div>
+     <div style="font-size:14px;font-weight:700;color:${r.ok?"var(--ok)":"var(--bad)"}">${r.ok?"✓ Right · صحيح":"✗ Wrong · خطأ"}</div></div>`).join("")}
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="kind">What did the machine look at? · بماذا اهتمّت الآلة؟</div>
+    ${CLUES.map((c,j)=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700"><span>${c[0]}</span><span class="ar">${c[1]}</span></div>
+      <div class="progress" style="margin:4px 0 0"><div style="width:${Math.round(imp[j]/max*100)}%;background:${j<2?"var(--violet)":"var(--orange)"}"></div></div></div>`).join("")}
+    <p style="font-size:15px;margin:8px 0 0">It should look at the <b>shape</b> and the <b>white dot</b>, not the colour or the size.</p>
+    <p class="ar" style="font-size:16px;margin:2px 0 0">يجب أن تهتمّ بالشكل والنقطة البيضاء، لا باللون أو الحجم.</p>
+  </div>
+  <div class="card" style="margin-top:12px;border-color:var(--pink)">
+    <p style="margin:0;font-size:16px"><b>Lesson:</b> an AI is only as good as the examples we give it. Data is the food of AI!</p>
+    <p class="ar" style="margin:6px 0 0;font-size:17px;color:var(--pink-d)">الدرس: الذكاء الاصطناعي لا يكون أفضل من الأمثلة التي نعطيه إياها. البيانات غذاء الذكاء الاصطناعي!</p>
+  </div>
+  ${wrongMode?"":`<button class="next" style="display:block;background:var(--pink)" onclick="tmIntro(true)">Experiment: teach it wrong on purpose · جرّب: علّمها خطأً عمدًا</button>`}
+  <button class="next" style="display:block" onclick="tmIntro()">Train again · درّب من جديد</button>
+  <button class="next" style="display:block;background:#FFFEFF;color:var(--violet-d);border:2px solid var(--line)" onclick="start()">Back to the start · العودة إلى البداية</button>`;
 }
 start();
 </script>
